@@ -1,0 +1,42 @@
+/* Visual and motion layer for the existing homepage Hero layout. */
+.home-ocean{isolation:isolate;background:#000;--hero-ease:cubic-bezier(.2,.7,.2,1)}
+.home-ocean .wlx-oh__ocean{display:block;inset:-3%;width:106%;height:106%;opacity:0;transition:opacity 1.6s var(--hero-ease);transform:translate3d(0,var(--bg-shift,0px),0)}
+.home-ocean.is-ocean .wlx-oh__ocean{opacity:1}
+.home-ocean .wlx-oh__horizon{top:20%;left:15%;width:70%;height:34%;border-radius:50%;background:radial-gradient(ellipse,rgba(40,255,65,.25),rgba(50,230,91,.085) 35%,transparent 70%);filter:blur(35px);animation:home-ocean-horizon 7s var(--hero-ease) infinite alternate}
+.home-ocean .wlx-oh__shade{background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.86) 18%,rgba(0,0,0,.22) 43%,rgba(0,0,0,.04) 75%,#000 100%)}
+.home-ocean .wlx-oh__cursor{left:0;top:0;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(75,255,92,.14),rgba(61,215,96,.045) 38%,transparent 68%);transform:translate3d(var(--cursor-x,-600px),var(--cursor-y,-600px),0);opacity:0;transition:opacity .4s var(--hero-ease)}
+.home-ocean.has-pointer .wlx-oh__cursor{opacity:1}
+.home-ocean .wlx-oh__dust{overflow:hidden}
+.home-ocean .wlx-oh__dust i{position:absolute;left:var(--x);top:var(--y);width:2px;height:2px;border-radius:50%;background:#a8ffae;box-shadow:0 0 10px 2px rgba(119,252,117,.55);opacity:var(--alpha,.4);animation:home-ocean-dust var(--duration,7s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+.home-ocean .home-ocean__content{transform:translate3d(0,var(--text-shift,0px),0);opacity:var(--text-opacity,1)}
+.home-ocean [data-magnetic]{translate:var(--mag-x,0px) var(--mag-y,0px);background:#05e901;color:#000;box-shadow:0 0 20px rgba(119,252,117,.3);transition:translate .4s var(--hero-ease),box-shadow .4s var(--hero-ease)}
+.home-ocean [data-magnetic]::before{content:"";position:absolute;inset:-7px;border:1px solid rgba(119,252,117,.56);border-radius:inherit;pointer-events:none;animation:home-ocean-ring 2.8s ease-out infinite}
+.home-ocean [data-magnetic]:hover{box-shadow:0 0 34px rgba(119,252,117,.4),0 0 0 1px #77fc75}
+.home-ocean [data-magnetic]:focus-visible,.home-ocean a:focus-visible{outline:2px solid #77fc75;outline-offset:5px}
+.home-ocean [data-magnetic]+a:hover{border-color:#77fc75}
+.home-ocean h1{max-width:900px;font-weight:900;letter-spacing:-.075em}
+.home-ocean h1{background:none;color:#77fc75;animation:none}
+.home-ocean h1{background-image:linear-gradient(90deg,#fff 0%,#d9ffd9 22%,#77fc75 50%,#e2ffe1 76%,#fff 100%);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:home-ocean-title 11s linear infinite,home-ocean-title-glow 5s ease-in-out infinite alternate}
+.home-ocean .hero-animate:first-child{border:1px solid rgba(119,252,117,.25);background:rgba(119,252,117,.1);color:#77fc75;font-size:16px}
+.home-ocean .hero-animate:first-child::before{content:"";width:9px;height:9px;margin-right:12px;border-radius:50%;background:#77fc75;box-shadow:0 0 0 5px rgba(119,252,117,.1),0 0 20px #77fc75;animation:home-ocean-blink 2.4s ease-in-out infinite}
+.home-ocean .hero-animate.text-sm,.home-ocean .text-sm{font-size:16px}
+.home-ocean .wlx-oh__skill{transition:transform .45s var(--hero-ease),color .45s var(--hero-ease),border-color .45s var(--hero-ease),box-shadow .45s var(--hero-ease)}
+.home-ocean .wlx-oh__skill.is-lit,.home-ocean .wlx-oh__skill:hover{color:#77fc75;border-color:rgba(119,252,117,.65);box-shadow:0 0 23px rgba(119,252,117,.13);transform:translateY(-4px)}
+.home-ocean.is-motion:not(.is-ready) .hero-animate{opacity:0;transform:translateY(32px);filter:blur(10px)}
+.home-ocean.is-motion.is-ready .hero-animate{opacity:1;transform:translateY(0);filter:blur(0);transition:opacity .9s var(--hero-ease),transform .9s var(--hero-ease),filter .9s var(--hero-ease)}
+.home-ocean.is-motion.is-ready .hero-animate:nth-child(1){transition-delay:.05s}
+.home-ocean.is-motion.is-ready .hero-animate:nth-child(2){transition-delay:.17s}
+.home-ocean.is-motion.is-ready .hero-animate:nth-child(3){transition-delay:.29s}
+.home-ocean.is-motion.is-ready .hero-animate:nth-child(4){transition-delay:.41s}
+.home-ocean.is-motion.is-ready .hero-animate:nth-child(5){transition-delay:.53s}
+.home-ocean.is-motion.is-ready .hero-animate:nth-child(6){transition-delay:.65s}
+.home-ocean.is-motion.is-ready .hero-animate:nth-child(7){transition-delay:.77s}
+.home-ocean.is-paused *,.home-ocean.is-paused *::before,.home-ocean.is-paused *::after{animation-play-state:paused!important}
+@keyframes home-ocean-horizon{to{transform:scale(1.23);opacity:.65}}
+@keyframes home-ocean-dust{to{transform:translate3d(18px,-26px,0);opacity:.08}}
+@keyframes home-ocean-title{to{background-position:300% 0}}
+@keyframes home-ocean-title-glow{to{text-shadow:0 0 32px rgba(119,252,117,.23)}}
+@keyframes home-ocean-ring{0%{opacity:.7;transform:scale(.97)}80%,100%{opacity:0;transform:scale(1.18)}}
+@keyframes home-ocean-blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+@media(max-width:767px){.home-ocean .wlx-oh__horizon{left:-25%;width:150%;top:27%}}
+@media(prefers-reduced-motion:reduce){.home-ocean *,.home-ocean *::before,.home-ocean *::after{animation:none!important;transition:none!important}.home-ocean .hero-animate{opacity:1!important;transform:none!important;filter:none!important}.home-ocean .wlx-oh__ocean{opacity:1!important}.home-ocean .wlx-oh__cursor,.home-ocean .wlx-oh__dust{display:none}}
