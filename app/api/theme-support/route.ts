@@ -57,14 +57,14 @@ export async function POST(request: Request) {
   if (!apiKey || !from || !to) return Response.json({ message: "Support is temporarily unavailable. Please try again later." }, { status: 503 })
 
   const ticketId = crypto.randomUUID()
-  const body = [`Reference: ${ticketId}`, `Theme: WhaleLeap Custom Theme`, `Name: ${name}`, `Email: ${email}`, `Store URL: ${storeUrl}`, "", "Issue:", problem].join("\n")
+  const body = [`Reference: ${ticketId}`, `Theme: Nightform`, `Name: ${name}`, `Email: ${email}`, `Store URL: ${storeUrl}`, "", "Issue:", problem].join("\n")
   const attachments = screenshot instanceof File && screenshot.size ? [{ filename: screenshot.name.slice(0, 120) || "screenshot", content: Buffer.from(await screenshot.arrayBuffer()).toString("base64") }] : []
   try {
     const support = await send(apiKey, `theme-support-${ticketId}`, { from, to: [to], reply_to: email, subject: `[WhaleLeap Theme Support] ${ticketId}`, text: body, attachments })
     if (!support.ok) { console.error("Theme support email rejected", support.status); return Response.json({ message: "Could not send your request. Please try again." }, { status: 502 }) }
     const receipt = await send(apiKey, `theme-support-receipt-${ticketId}`, {
-      from, to: [email], reply_to: to, subject: `We received your WhaleLeap theme request (${ticketId})`,
-      text: `Thank you, ${name}. We received your WhaleLeap Custom Theme support request.\n\nReference: ${ticketId}\nStore: ${storeUrl}\n\nWe aim to reply within two business days. Critical theme defects are prioritized.`,
+      from, to: [email], reply_to: to, subject: `We received your Nightform theme request (${ticketId})`,
+      text: `Thank you, ${name}. We received your Nightform support request.\n\nReference: ${ticketId}\nStore: ${storeUrl}\n\nWe aim to reply within two business days. Critical theme defects are prioritized.`,
     })
     if (!receipt.ok) console.error("Theme support receipt rejected", receipt.status, ticketId)
     return Response.json({ ticketId, receiptSent: receipt.ok })

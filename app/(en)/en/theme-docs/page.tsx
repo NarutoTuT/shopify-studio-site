@@ -1,8 +1,8 @@
 import Link from "next/link"
 
 export const metadata = {
-  title: "WhaleLeap Custom Theme documentation",
-  description: "Setup, editing, media, filters, gift cards, and support for WhaleLeap Custom Theme.",
+  title: "Nightform documentation",
+  description: "Setup, editing, media, filters, gift cards, and support for Nightform.",
 }
 
 const questions = [
@@ -16,7 +16,7 @@ const questions = [
 export default function ThemeDocsPage() {
   return <main className="mx-auto max-w-4xl px-6 py-16 text-white">
     <p className="text-sm uppercase tracking-widest text-lime-300">WhaleLeap Studio · Version 1.0.0</p>
-    <h1 className="mt-4 text-4xl font-bold">WhaleLeap Custom Theme documentation</h1>
+    <h1 className="mt-4 text-4xl font-bold">Nightform documentation</h1>
     <p className="mt-6 text-lg text-zinc-300">Set up your store, replace demo content, and configure the theme’s key features.</p>
     <div className="mt-8"><Link className="inline-block rounded-lg bg-lime-300 px-5 py-3 font-semibold text-black" href="/en/theme-support">Contact theme support</Link></div>
     <section className="mt-16 space-y-5"><h2 className="text-2xl font-bold">Get started</h2>
