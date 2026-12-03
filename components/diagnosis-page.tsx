@@ -7,6 +7,7 @@ import { Navbar } from "@/components/navbar"
 import { PageStructuredData } from "@/components/page-structured-data"
 import { useLanguage } from "@/components/language-provider"
 import { readLeadAttribution } from "@/lib/lead-attribution"
+import { trackAcceptedLead } from "@/lib/google-analytics-client"
 
 type FormState = {
   storeUrl: string
@@ -421,17 +422,7 @@ export function DiagnosisPage() {
       setSubmitMessage(text.submitSuccess)
       if (result?.accepted === true && result.submissionId) {
         try {
-          ;(window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.("event", "generate_lead", {
-            submission_id: result.submissionId,
-            lead_source: "diagnosis_form",
-            cta_source: attribution.ctaSource || "direct_form",
-            first_touch_source: attribution.firstTouch?.utmSource || "",
-            first_touch_medium: attribution.firstTouch?.utmMedium || "",
-            first_touch_campaign: attribution.firstTouch?.utmCampaign || "",
-            session_source: attribution.sessionTouch?.utmSource || "",
-            session_medium: attribution.sessionTouch?.utmMedium || "",
-            session_campaign: attribution.sessionTouch?.utmCampaign || "",
-          })
+          trackAcceptedLead(result.submissionId)
         } catch {
           // Analytics failures must not change an accepted form submission.
         }

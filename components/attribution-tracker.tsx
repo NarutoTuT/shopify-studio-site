@@ -2,7 +2,8 @@
 
 import { useEffect } from "react"
 
-import { ANALYTICS_CONSENT_CHANGED_EVENT, readAnalyticsConsent } from "@/lib/analytics-consent"
+import { ANALYTICS_CONSENT_CHANGED_EVENT } from "@/lib/analytics-consent"
+import { isGoogleAnalyticsAllowed, trackAnalyticsContact, trackAnalyticsCta } from "@/lib/google-analytics-client"
 import {
   CTA_SOURCE_STORAGE_KEY,
   clearAttribution,
@@ -15,7 +16,7 @@ export function AttributionTracker() {
   useEffect(() => {
     const syncAttribution = () => {
       try {
-        if (readAnalyticsConsent() === "granted") {
+        if (isGoogleAnalyticsAllowed()) {
           persistAttribution(createAttributionTouch(window.location.href, document.referrer), window.localStorage, window.sessionStorage)
         } else {
           clearAttribution(window.localStorage, window.sessionStorage)
@@ -27,17 +28,16 @@ export function AttributionTracker() {
 
     const captureCta = (event: MouseEvent) => {
       try {
-        if (readAnalyticsConsent() !== "granted") return
+        if (!isGoogleAnalyticsAllowed()) return
         const target = event.target instanceof Element ? event.target.closest("a") : null
         const href = target?.getAttribute("href")
         if (!href) return
-        const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag
         if (href.startsWith("mailto:")) {
-          gtag?.("event", "contact_click", { method: "email" })
+          trackAnalyticsContact("email")
           return
         }
         if (href.startsWith("https://wa.me/") || href.startsWith("https://api.whatsapp.com/")) {
-          gtag?.("event", "contact_click", { method: "whatsapp" })
+          trackAnalyticsContact("whatsapp")
           return
         }
         const destination = new URL(href, window.location.href)
@@ -46,7 +46,7 @@ export function AttributionTracker() {
         if (destination.origin !== window.location.origin || (!isDiagnosis && !isHomeForm)) return
         const location = deriveCtaSource(window.location.pathname)
         window.sessionStorage.setItem(CTA_SOURCE_STORAGE_KEY, location)
-        gtag?.("event", "cta_click", { location })
+        trackAnalyticsCta(location)
       } catch {
         // CTA attribution is optional and must not block the click.
       }

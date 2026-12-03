@@ -1,6 +1,6 @@
 "use client"
 
-import { ANALYTICS_CONSENT_EVENT } from "@/components/google-analytics"
+import { ANALYTICS_CONSENT_EVENT } from "@/lib/analytics-consent"
 
 export function PrivacySettingsButton({ label }: { label: string }) {
   return (
@@ -9,7 +9,7 @@ export function PrivacySettingsButton({ label }: { label: string }) {
       onClick={() => window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT))}
       type="button"
     >
-      {label}
+      {label} · Google Analytics
     </button>
   )
 }

@@ -1,4 +1,4 @@
-import { readAnalyticsConsent } from "@/lib/analytics-consent"
+import { isGoogleAnalyticsAllowed } from "@/lib/google-analytics-client"
 
 export const FIRST_TOUCH_STORAGE_KEY = "whaleleap_first_touch_v1"
 export const SESSION_TOUCH_STORAGE_KEY = "whaleleap_session_touch_v1"
@@ -87,18 +87,14 @@ export function deriveCtaSource(pathname: string) {
 export function readLeadAttribution(
   localStorage?: ReadStorage,
   sessionStorage?: ReadStorage,
-  consentStorage?: ReadStorage,
+  analyticsAllowed = isGoogleAnalyticsAllowed(),
 ): LeadAttribution {
-  if (typeof window === "undefined" && (!localStorage || !sessionStorage || !consentStorage)) {
+  if (!analyticsAllowed || (typeof window === "undefined" && (!localStorage || !sessionStorage))) {
     return { firstTouch: null, sessionTouch: null, ctaSource: "" }
   }
 
   const local = localStorage ?? window.localStorage
   const session = sessionStorage ?? window.sessionStorage
-  if (readAnalyticsConsent(consentStorage ?? local) !== "granted") {
-    return { firstTouch: null, sessionTouch: null, ctaSource: "" }
-  }
-
   return {
     firstTouch: readJson<AttributionTouch>(local, FIRST_TOUCH_STORAGE_KEY),
     sessionTouch: readJson<AttributionTouch>(session, SESSION_TOUCH_STORAGE_KEY),

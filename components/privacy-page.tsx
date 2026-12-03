@@ -6,7 +6,7 @@ import { Navbar } from "@/components/navbar"
 import { PageStructuredData } from "@/components/page-structured-data"
 import { useLanguage } from "@/components/language-provider"
 
-const updatedAt = "2026-10-31"
+const updatedAt = "2026-12-03"
 
 const copy = {
   zh: {
@@ -33,13 +33,15 @@ const copy = {
         paragraphs: [
           "当你提交免费 Shopify 店铺检查或联系表单时，我们可能收到店铺链接、产品品类、目标市场、项目阶段、SKU 数量、预算、时间计划、问题描述、邮箱、微信，以及提交页面、来源页面和 UTM 参数。",
           "表单接口会短暂读取 IP 地址用于限制重复提交和防止滥用。该 IP 不会写入咨询邮件或 GSC 报告。浏览器还会在本地保存语言偏好，用于在中文与英文页面之间切换。",
+          "我们使用托管服务提供的近似国家或地区判断分析设置。接口只返回政策类别。分析选择存于浏览器，主动开启有效 180 天，关闭持续到更改选择或清除站点数据。获准启用 Google Analytics 时，浏览器还会保存首次和当前会话的落地页、来源域名、UTM 和咨询入口，关闭后会清理本站可控的归因记录。",
         ],
       },
       {
         id: "services",
         title: "3. 网站分析与第三方服务",
         paragraphs: [
-          "网站仅在你同意分析后加载 Google Analytics，并在生产环境使用 Vercel Analytics。Google Analytics 可能处理页面访问、来源、设备或浏览器信息、近似地区和站内交互事件，用于理解网站表现与改进体验。你可以通过网站底部的隐私设置随时更改选择，也可以使用 Google 提供的分析退出工具。",
+          "我们根据访客所在地区应用网站分析设置。在需要事前同意的地区，我们在你同意后才加载 Google Analytics。在允许默认启用分析的地区，你可以通过页脚的隐私设置随时关闭。我们不使用 Google Analytics 做广告个性化。Google Analytics 可能处理页面访问、来源、设备或浏览器信息、近似地区和有限的站内交互事件。",
+          "生产环境另行使用 Vercel Web Analytics 了解页面浏览量和流量来源。它可能处理页面路径、来源、设备或浏览器类型和近似地区，独立运行，不受页脚的 Google Analytics 设置控制。",
           "咨询表单通过 Resend 发送给 WhaleLeap Studio；如果你填写邮箱，系统还可能发送一封提交确认邮件。我们不会把咨询信息出售给第三方，也不会用于与本次咨询无关的营销。",
         ],
         links: [
@@ -69,6 +71,7 @@ const copy = {
         paragraphs: [
           "我们使用信息来回复咨询、评估 Shopify 项目、保障表单安全、理解网站表现，以及生成经授权的 Search Console 报告。数据只在完成这些目的、处理争议或满足法律要求所需的时间内保存。",
           "除提供网站托管、分析和邮件发送所必需的服务商外，我们不会共享个人信息。服务商按照各自条款处理必要数据。若数据处理方式发生实质变化，我们会先更新本政策，并在需要时重新取得授权。",
+          "Google 和 Vercel 分别接收其分析服务所需的数据，可能在你所在地区之外处理。分析数据按相应服务的实际配置和条款保存。个人信息适用跨境传输要求时，我们按规定履行告知并办理相应手续。",
         ],
       },
       {
@@ -77,6 +80,7 @@ const copy = {
         paragraphs: [
           "我们采取合理措施保护凭据、表单信息和报告，但任何互联网传输或存储方式都无法保证绝对安全。",
           "你可以随时在 Google 账号的第三方连接页面撤销 WhaleLeap GSC Reader 的访问权限。你也可以通过邮件申请查看、更正或删除你提供的信息及本地保存的相关 Google API 数据；我们会在核实请求后处理。",
+          "你可以随时在页脚关闭 Google Analytics，停止后续 Google Analytics 采集并清理本站可控的分析 Cookie 和归因记录。关闭不会自动删除已收集的数据。如需提出数据权利请求，请使用本政策开头的联系方式。",
         ],
       },
       {
@@ -116,13 +120,15 @@ const copy = {
         paragraphs: [
           "When you submit the Free Shopify Review or contact form, we may receive your store URL, product category, target market, project stage, SKU count, budget, timeline, problem description, email, WeChat ID, submission page, referrer, and UTM parameters.",
           "The form endpoint temporarily reads an IP address to limit repeated submissions and prevent abuse. The IP address is not included in inquiry emails or GSC reports. Your browser also stores a language preference locally to switch between the Chinese and English versions of the site.",
+          "We use approximate country or region information from our hosting provider to determine the analytics policy. The endpoint returns only a policy category. An explicit opt-in is stored in your browser for 180 days. An opt-out stays effective until you change it or clear site data. When Google Analytics is allowed, the browser also retains landing pages, referrer hosts, UTM values, and inquiry entry points for first-touch and session attribution. Turning Google Analytics off clears attribution stored by this site.",
         ],
       },
       {
         id: "services",
         title: "3. Website analytics and service providers",
         paragraphs: [
-          "The site loads Google Analytics only after you consent and uses Vercel Analytics in production. Google Analytics may process page visits, referrers, device or browser information, approximate location, and on-site interaction events so we can understand performance and improve the experience. You can change your choice at any time through Privacy settings in the footer and use Google's Analytics opt-out tool.",
+          "We apply website analytics settings based on your region. Where prior consent is required, we load Google Analytics only after you agree. Where analytics is enabled by default, you can turn it off at any time in Privacy settings in the footer. We do not use Google Analytics for advertising personalization. Google Analytics may process page visits, referrers, device or browser information, approximate location, and limited on-site interactions.",
+          "In production we use Vercel Web Analytics separately to understand page views and traffic sources. It may process page paths, referrers, device or browser types, and approximate location. The Google Analytics setting does not control Vercel Analytics.",
           "The inquiry form uses Resend to deliver submissions to WhaleLeap Studio. If you provide an email address, the system may also send a submission confirmation. We do not sell inquiry data or use it for marketing unrelated to your request.",
         ],
         links: [
@@ -152,6 +158,7 @@ const copy = {
         paragraphs: [
           "We use information to respond to inquiries, assess Shopify projects, protect the form from abuse, understand website performance, and create authorized Search Console reports. Data is retained only as long as reasonably needed for these purposes, dispute handling, or legal requirements.",
           "We do not share personal information except with providers needed for hosting, analytics, and email delivery. Those providers process necessary information under their own terms. If our handling of data changes materially, we will update this policy first and request renewed authorization where required.",
+          "Google and Vercel receive data needed for their respective analytics services and may process it outside your region. Analytics data is retained according to the applicable service configuration and terms. Where cross-border transfer requirements apply to personal information, we provide the required notice and follow applicable procedures.",
         ],
       },
       {
@@ -160,6 +167,7 @@ const copy = {
         paragraphs: [
           "We take reasonable measures to protect credentials, form information, and reports, but no internet transmission or storage method can guarantee absolute security.",
           "You can revoke WhaleLeap GSC Reader access at any time from your Google Account's third-party connections page. You may also email us to request access, correction, or deletion of information you provided and related Google API data stored locally. We will process the request after verification.",
+          "You can turn off Google Analytics in the footer at any time. This stops future Google Analytics collection and clears analytics cookies and attribution records the site controls. Turning it off does not automatically erase previously collected data. Use the contact at the top of this policy to make a data rights request.",
         ],
       },
       {

@@ -1,129 +1,162 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
 
 import {
   ANALYTICS_CONSENT_CHANGED_EVENT,
+  ANALYTICS_CONSENT_EVENT,
+  ANALYTICS_CONSENT_STORAGE_KEY,
+  LEGACY_ANALYTICS_CONSENT_KEY,
+  browserGpcEnabled,
   readAnalyticsConsent,
+  readAnalyticsOptInExpiry,
+  resolveAnalyticsConsent,
   storeAnalyticsConsent,
   type AnalyticsConsentChoice,
+  type AnalyticsRegionPolicy,
 } from "@/lib/analytics-consent"
-
-export const ANALYTICS_CONSENT_EVENT = "whaleleap:open-consent-settings"
-
-const GA_SCRIPT_ID = "whaleleap-google-analytics"
+import { applyGoogleConsent, googleAnalyticsConfigured, initializeGoogleConsent, recordAnalyticsPageView } from "@/lib/google-analytics-client"
 
 type Language = "zh" | "en"
 
-type GoogleWindow = Window & {
-  dataLayer?: unknown[]
-  gtag?: (...args: unknown[]) => void
-}
+const POLICY_TTL = 5 * 60_000
+const POLICY_REFRESH_LEAD = 5000
 
 const copy = {
   zh: {
     label: "网站分析设置",
     title: "帮助我们了解网站表现",
-    description: "我们仅在你同意后加载 Google Analytics，用于了解页面访问和改进体验。拒绝不会影响网站功能。",
-    accept: "接受分析",
-    reject: "仅必要功能",
+    description: "此设置只控制 Google Analytics。需要事前同意的地区会先征求你的选择，你也可以随时关闭。Vercel Analytics 独立统计访问，不受此开关控制。",
+    accept: "开启 Google Analytics",
+    reject: "关闭 Google Analytics",
+    unavailable: "当前无法启用 Google Analytics，你仍可保存关闭选择。",
+    gpc: "浏览器已开启全局隐私控制（GPC），Google Analytics 保持关闭。",
+    close: "关闭设置",
     privacy: "查看隐私政策",
   },
   en: {
     label: "Website analytics settings",
     title: "Help us understand website performance",
-    description: "We load Google Analytics only after you consent, to understand page visits and improve the experience. Declining does not affect site functionality.",
-    accept: "Accept analytics",
-    reject: "Necessary only",
+    description: "This setting controls Google Analytics only. When your region requires prior consent, we ask before enabling it. You can turn it off at any time. Vercel Analytics measures visits separately and is not controlled by this setting.",
+    accept: "Enable Google Analytics",
+    reject: "Disable Google Analytics",
+    unavailable: "Google Analytics is unavailable. You can still save your opt-out preference.",
+    gpc: "Global Privacy Control (GPC) is on in your browser, so Google Analytics stays off.",
+    close: "Close settings",
     privacy: "View privacy policy",
   },
 } satisfies Record<Language, Record<string, string>>
 
-function clearGoogleAnalyticsCookies() {
-  const cookieNames = document.cookie
-    .split(";")
-    .map((cookie) => cookie.trim().split("=")[0])
-    .filter((name) => name === "_ga" || name.startsWith("_ga_"))
-
-  for (const name of cookieNames) {
-    document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`
-    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${window.location.hostname}; SameSite=Lax`
-  }
-}
-
-function enableGoogleAnalytics(measurementId: string) {
-  const googleWindow = window as GoogleWindow
-  ;(googleWindow as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = false
-  googleWindow.dataLayer = googleWindow.dataLayer || []
-  googleWindow.gtag = googleWindow.gtag || function gtag() {
-    // Google's tag queue requires the native arguments object, not a rest-parameter array.
-    // eslint-disable-next-line prefer-rest-params
-    googleWindow.dataLayer?.push(arguments)
-  }
-
-  googleWindow.gtag("consent", "default", {
-    analytics_storage: "granted",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  })
-  googleWindow.gtag("js", new Date())
-  googleWindow.gtag("config", measurementId)
-
-  if (!document.getElementById(GA_SCRIPT_ID)) {
-    const script = document.createElement("script")
-    script.id = GA_SCRIPT_ID
-    script.async = true
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
-    document.head.appendChild(script)
-  }
-}
-
-function disableGoogleAnalytics(measurementId: string) {
-  const googleWindow = window as GoogleWindow
-  ;(googleWindow as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = true
-  googleWindow.gtag?.("consent", "update", {
-    analytics_storage: "denied",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  })
-  clearGoogleAnalyticsCookies()
-}
-
 export function GoogleAnalytics({ language }: { language: Language }) {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
-  const [choice, setChoice] = useState<AnalyticsConsentChoice>(null)
+  const pathname = usePathname()
+  const configured = googleAnalyticsConfigured()
+  const region = useRef<{ value: AnalyticsRegionPolicy; until: number; gpc: boolean }>({ value: "unknown", until: 0, gpc: false })
+  const inMemoryChoice = useRef<AnalyticsConsentChoice>(null)
+  const syncChoice = useRef<() => void>(() => {})
+  const [state, setState] = useState({ ready: false, prompt: false, gpc: false })
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
-    const storedChoice = readAnalyticsConsent()
-    queueMicrotask(() => {
-      setChoice(storedChoice)
-      setIsOpen(storedChoice === null)
-    })
+    initializeGoogleConsent()
+    let alive = true
+    let pending = false
+    let timer: number | undefined
+    const stop = new AbortController()
 
+    function sync(ready: boolean) {
+      const gpc = browserGpcEnabled() || region.current.gpc
+      const choice = inMemoryChoice.current ?? readAnalyticsConsent()
+      const policy = region.current.until > Date.now() ? region.current.value : "unknown"
+      const effective = ready ? resolveAnalyticsConsent(policy, choice, gpc) : "denied"
+      const storedExpiry = choice === "granted" ? readAnalyticsOptInExpiry() : 0
+      const expiresAt = inMemoryChoice.current === "granted"
+        ? Number.POSITIVE_INFINITY
+        : Math.max(storedExpiry, policy === "granted" ? region.current.until : 0)
+      applyGoogleConsent(effective, expiresAt)
+      window.dispatchEvent(new Event(ANALYTICS_CONSENT_CHANGED_EVENT))
+      recordAnalyticsPageView()
+      setState({ ready, prompt: policy !== "granted" && choice === null, gpc })
+    }
+
+    async function refreshPolicy() {
+      if (pending) return
+      pending = true
+      let value: AnalyticsRegionPolicy = "unknown"
+      let gpc = false
+      try {
+        const response = await fetch("/api/analytics-policy", {
+          cache: "no-store",
+          signal: AbortSignal.any([stop.signal, AbortSignal.timeout(2500)]),
+        })
+        if (response.ok || response.status === 403) {
+          const result = await response.json()
+          if (response.ok && (result?.policy === "granted" || result?.policy === "denied")) value = result.policy
+          if (response.status === 403 && result?.policy === "denied") {
+            value = "denied"
+            gpc = true
+          }
+        }
+      } catch {
+        // The restrictive policy applies whenever geography is unavailable.
+      }
+      if (!alive) return
+      pending = false
+      region.current = { value, until: Date.now() + POLICY_TTL, gpc }
+      sync(true)
+      timer = window.setTimeout(refreshPolicy, POLICY_TTL - POLICY_REFRESH_LEAD)
+    }
+
+    function revalidate() {
+      if (region.current.until > Date.now()) {
+        sync(true)
+        return
+      }
+      if (timer !== undefined) window.clearTimeout(timer)
+      sync(false)
+      void refreshPolicy()
+    }
+
+    syncChoice.current = () => sync(region.current.until > Date.now())
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== ANALYTICS_CONSENT_STORAGE_KEY && event.key !== LEGACY_ANALYTICS_CONSENT_KEY) return
+      inMemoryChoice.current = null
+      revalidate()
+    }
     const openSettings = () => setIsOpen(true)
+    const onVisible = () => { if (document.visibilityState === "visible") revalidate() }
+
+    sync(false)
+    void refreshPolicy()
     window.addEventListener(ANALYTICS_CONSENT_EVENT, openSettings)
-    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, openSettings)
+    window.addEventListener("storage", onStorage)
+    window.addEventListener("pageshow", onVisible)
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      alive = false
+      stop.abort()
+      if (timer !== undefined) window.clearTimeout(timer)
+      window.removeEventListener(ANALYTICS_CONSENT_EVENT, openSettings)
+      window.removeEventListener("storage", onStorage)
+      window.removeEventListener("pageshow", onVisible)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
   }, [])
 
   useEffect(() => {
-    if (!measurementId || choice !== "granted") return
-    enableGoogleAnalytics(measurementId)
-  }, [choice, measurementId])
+    recordAnalyticsPageView()
+  }, [pathname])
 
-  if (!measurementId || !isOpen) return null
+  if (!isOpen && !(configured && state.ready && state.prompt && !state.gpc)) return null
 
   const text = copy[language]
   const privacyPath = language === "zh" ? "/privacy" : "/en/privacy"
-
   const choose = (nextChoice: Exclude<AnalyticsConsentChoice, null>) => {
-    if (nextChoice === "denied") disableGoogleAnalytics(measurementId)
+    if (nextChoice === "granted" && (!configured || browserGpcEnabled() || region.current.gpc)) return
     storeAnalyticsConsent(nextChoice)
-    setChoice(nextChoice)
+    inMemoryChoice.current = readAnalyticsConsent() === nextChoice ? null : nextChoice
+    syncChoice.current()
     setIsOpen(false)
-    window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_CHANGED_EVENT, { detail: { choice: nextChoice } }))
   }
 
   return (
@@ -135,10 +168,13 @@ export function GoogleAnalytics({ language }: { language: Language }) {
             {text.description}{" "}
             <a className="underline decoration-white/35 underline-offset-4 hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60" href={privacyPath}>{text.privacy}</a>
           </p>
+          {!configured && <p className="mt-2 text-sm text-white/80">{text.unavailable}</p>}
+          {state.gpc && <p className="mt-2 text-sm text-white/80">{text.gpc}</p>}
         </div>
         <div className="flex shrink-0 flex-col-reverse gap-3 sm:flex-row">
           <button className="min-h-12 rounded-full border border-white/20 px-5 text-base font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70" onClick={() => choose("denied")} type="button">{text.reject}</button>
-          <button className="min-h-12 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70" onClick={() => choose("granted")} type="button">{text.accept}</button>
+          {configured && !state.gpc && <button className="min-h-12 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70" onClick={() => choose("granted")} type="button">{text.accept}</button>}
+          {isOpen && <button className="min-h-12 px-3 text-sm underline underline-offset-4" onClick={() => setIsOpen(false)} type="button">{text.close}</button>}
         </div>
       </div>
     </section>
