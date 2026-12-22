@@ -17,6 +17,11 @@ const copy = {
         description: "多品牌商品发现、编辑式首页、集合页、PDP 与线上线下体验衔接。",
         href: "/case-studies/silkgear",
       },
+      {
+        title: "POLETIGER｜电动越野车店铺",
+        description: "网站设计、Shopify 主题开发与可配置商品页。",
+        href: "/case-studies/poletiger",
+      },
     ],
   },
   en: {
@@ -35,6 +40,11 @@ const copy = {
         description: "Multi-brand discovery, editorial homepage, collections, PDPs, and online-to-store experience.",
         href: "/en/case-studies/silkgear",
       },
+      {
+        title: "POLETIGER · Electric Dirt Bike Storefront",
+        description: "Website design, Shopify theme development, and configurable product pages.",
+        href: "/en/case-studies/poletiger",
+      },
     ],
   },
 } as const
@@ -50,7 +60,7 @@ export function RelatedCaseStudies({ language }: { language: "zh" | "en" }) {
           <h2 className="mt-3 text-[clamp(1.8rem,3vw,2.5rem)] font-bold leading-tight tracking-normal">{text.title}</h2>
           <p className="mt-4 text-base leading-[1.75] text-muted-foreground md:text-lg">{text.description}</p>
         </div>
-        <div className="grid overflow-hidden rounded-[2rem] border border-white/15 bg-white/[0.025] md:grid-cols-2 md:divide-x md:divide-white/10">
+        <div className="grid overflow-hidden rounded-[2rem] border border-white/15 bg-white/[0.025] md:grid-cols-3 md:divide-x md:divide-white/10">
           {text.items.map((item) => (
             <a key={item.href} href={item.href} className="group min-w-0 border-b border-white/10 p-6 transition-colors last:border-b-0 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary md:border-b-0 md:p-8">
               <h3 className="text-xl font-bold tracking-normal">{item.title}</h3>

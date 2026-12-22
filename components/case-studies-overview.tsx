@@ -15,6 +15,7 @@ const featured = [
 ] as const
 
 const projects = [
+  { name: "POLETIGER", industry: { zh: "电动越野车", en: "Electric dirt bikes" }, url: "/case-studies/poletiger" },
   { name: "ENGWE", market: { zh: "德国", en: "Germany" }, industry: { zh: "电动自行车", en: "E-bikes" }, url: "https://engwe-bikes.de" },
   { name: "SCULPFUN", industry: { zh: "激光雕刻机", en: "Laser engravers" }, url: "https://www.sculpfun.com" },
   { name: "iKamper", industry: { zh: "车顶帐篷", en: "Roof tents" }, url: "https://ikamper.com" },
@@ -158,11 +159,11 @@ export function CaseStudiesOverview() {
         <BrandMarquee slanted />
         <section className={styles.projectsSection} aria-labelledby="projects-title">
           <div className={styles.container}>
-            <div className={styles.projectsHeader}><h2 id="projects-title" className={styles.sectionLabel}><span className={styles.labelDot} />{language === "zh" ? "更多线上项目" : "More live projects"}</h2><span>04 — 13</span></div>
+            <div className={styles.projectsHeader}><h2 id="projects-title" className={styles.sectionLabel}><span className={styles.labelDot} />{language === "zh" ? "更多线上项目" : "More live projects"}</h2><span>04 — 14</span></div>
             <ol className={styles.projectList} start={4}>
               {projects.map((item, index) => (
                 <li key={item.url}>
-                  <a className={styles.projectRow} href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${item.name}, ${item.industry[language]}, ${language === "zh" ? "在新窗口打开" : "opens in a new tab"}`}>
+                  <a className={styles.projectRow} href={item.url.startsWith("http") ? item.url : localizedPath(item.url)} target={item.url.startsWith("http") ? "_blank" : undefined} rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined} aria-label={`${item.name}, ${item.industry[language]}${item.url.startsWith("http") ? language === "zh" ? "，在新窗口打开" : ", opens in a new tab" : ""}`}>
                     <span className={styles.projectNumber}>{String(index + 4).padStart(2, "0")}</span>
                     <span className={styles.projectIdentity}><span className={styles.projectName}>{item.name.toUpperCase()}</span>{"market" in item && <span className={styles.market}>{item.market[language]}</span>}<span className={styles.mobileIndustry}>{item.industry[language]}</span></span>
                     <span className={styles.projectIndustry}>{item.industry[language]}</span>
