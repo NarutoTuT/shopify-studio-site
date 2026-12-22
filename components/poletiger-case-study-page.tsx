@@ -69,7 +69,7 @@ export function PoletigerCaseStudyPage({ language = "zh" }: { language?: "zh" | 
           { name: en ? "Case studies" : "案例", url: `${siteUrl}${en ? "/en" : ""}/case-studies` },
           { name: "POLETIGER", url: pageUrl },
         ]}
-        page={{ type: "Article", name: t.title, description: t.summary, url: pageUrl, inLanguage: en ? "en" : "zh-CN", about: ["POLETIGER", "Shopify", "Electric dirt bikes", "Theme development"], datePublished: "2026-12-03", dateModified: "2026-12-03" }}
+        page={{ type: "Article", name: t.title, description: t.summary, url: pageUrl, inLanguage: en ? "en" : "zh-CN", about: ["POLETIGER", "Shopify", "Electric dirt bikes", "Theme development"], datePublished: "2026-12-22", dateModified: "2026-12-22" }}
       />
       <Navbar />
       <main id="main-content" tabIndex={-1}>
