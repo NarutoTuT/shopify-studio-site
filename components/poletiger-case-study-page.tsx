@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { ArrowUpRight, Code2, Layers3, ShieldCheck } from "lucide-react"
 
 import { Navbar } from "@/components/navbar"
@@ -17,7 +18,14 @@ const content = {
     scope: ["网站设计与品牌页面结构", "Shopify 主题开发", "商品详情页与可配置内容区块"],
     journeyTitle: "从品牌首页进入车型决策",
     journeyBody: "线上首页呈现品牌主张、车型入口、骑行内容和常见问题。商品页继续承接产品媒体、价格、选项、购买动作和技术信息。",
-    sourceTitle: "商品页如何组织信息",
+    homeCaption: "当前线上首页首屏：品牌主张、车型视觉与商品入口在同一视野。",
+    productEyebrow: "03 / PRODUCT DECISION",
+    productTitle: "让车型信息与购买动作在同一页面形成清晰顺序。",
+    productBody: "PT01 商品页把车辆媒体放在左侧，标题、价格、颜色选项和购买动作放在右侧；移动端依次呈现媒体与购买信息。我们展示的是线上页面实际状态，不以截图中的价格或规格作为长期承诺。",
+    desktopCaption: "PT01 桌面商品页首屏：产品媒体与购买信息并列。",
+    mobileCaption: "PT01 手机商品页首屏：媒体先行，购买信息随后进入阅读顺序。",
+    captureNote: "线上页面截图采集于 2026 年 12 月 22 日；商品内容与价格可能随店铺运营变化。",
+    sourceTitle: "商品页背后的模块结构",
     sourceBody: "已发布主题的商品模板由商品主区、卖点、图文内容、技术规格、常见问题与功能卡片等区块组成。Liquid section schema 为这些模块提供内容配置。这里描述的是已核验的源码结构。",
     cards: [
       { title: "购买信息", body: "商品主区将图片、标题、价格、选项和购买入口放在同一决策区域。" },
@@ -39,7 +47,14 @@ const content = {
     scope: ["Website design and brand page structure", "Shopify theme development", "Product pages and configurable content sections"],
     journeyTitle: "From brand discovery to model decisions",
     journeyBody: "The live homepage presents the brand proposition, model entry points, riding content, and FAQs. Product pages continue with media, price, options, purchase actions, and technical information.",
-    sourceTitle: "How the product page is structured",
+    homeCaption: "Current live homepage first viewport: brand proposition, bike imagery, and a product entry in one view.",
+    productEyebrow: "03 / PRODUCT DECISION",
+    productTitle: "Give model information and purchase actions a clear order on one page.",
+    productBody: "The PT01 page places bike media on the left, with title, price, color options, and purchase actions on the right. On mobile, media leads into the purchase information. These captures show the live page at one point in time; pictured prices and specifications are not enduring claims.",
+    desktopCaption: "PT01 desktop first viewport: product media beside the purchase panel.",
+    mobileCaption: "PT01 mobile first viewport: media precedes the purchase details in the reading order.",
+    captureNote: "Live storefront captures taken December 22, 2026. Product content and prices may change as the store is managed.",
+    sourceTitle: "The modules behind the product page",
     sourceBody: "The published theme's product template composes a main product area, highlights, editorial content, technical specifications, FAQs, and feature cards. Liquid section schemas expose content configuration for these modules. This is a source-level description.",
     cards: [
       { title: "Purchase context", body: "The main product area brings imagery, title, price, options, and purchase actions together." },
@@ -87,6 +102,19 @@ export function PoletigerCaseStudyPage({ language = "zh" }: { language?: "zh" | 
             </div>
           </header>
 
+          <section className="px-4 pb-20 sm:px-6 md:px-10 md:pb-28" aria-label={en ? "Live storefront homepage" : "线上店铺首页"}>
+            <div className="mx-auto max-w-[1500px]">
+              <figure className="overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#101313] p-2 shadow-[0_28px_90px_rgba(0,0,0,0.55)] sm:p-3">
+                <div className="flex items-center justify-between gap-4 border-b border-white/10 px-3 pb-3 pt-1 text-xs text-white/50 sm:px-4">
+                  <span className="flex gap-1.5" aria-hidden="true"><i className="size-2 rounded-full bg-white/30" /><i className="size-2 rounded-full bg-white/30" /><i className="size-2 rounded-full bg-white/30" /></span>
+                  <span className="truncate font-mono">poletiger.com</span><span className="font-mono text-primary">LIVE</span>
+                </div>
+                <Image src="/case-studies/poletiger/home-desktop.png" alt={en ? "POLETIGER live homepage with electric dirt bike and Silent Savage campaign" : "POLETIGER 线上首页，展示电动越野车与 Silent Savage 品牌画面"} width={1440} height={900} priority sizes="(max-width: 1530px) 94vw, 1500px" className="h-auto w-full" />
+                <figcaption className="px-3 py-4 text-sm leading-6 text-white/55 sm:px-4">{t.homeCaption}</figcaption>
+              </figure>
+            </div>
+          </section>
+
           <section className="border-y border-white/10 bg-white/[0.035] px-4 py-16 sm:px-6 md:px-10 md:py-24">
             <div className="mx-auto grid max-w-[1500px] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
               <div><p className="font-mono text-sm text-primary">01 / SCOPE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{t.scopeTitle}</h2></div>
@@ -106,9 +134,29 @@ export function PoletigerCaseStudyPage({ language = "zh" }: { language?: "zh" | 
             </div>
           </section>
 
+          <section className="border-y border-white/10 bg-white/[0.025] px-4 py-20 sm:px-6 md:px-10 md:py-28">
+            <div className="mx-auto max-w-[1500px]">
+              <div className="grid gap-8 lg:grid-cols-2 lg:gap-20">
+                <div><p className="font-mono text-sm text-primary">{t.productEyebrow}</p><h2 className="mt-4 max-w-3xl text-3xl font-bold md:text-4xl">{t.productTitle}</h2></div>
+                <p className="text-lg leading-[1.8] text-white/65">{t.productBody}</p>
+              </div>
+              <figure className="mt-12 overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#101313] p-2 sm:p-3">
+                <Image src="/case-studies/poletiger/pdp-desktop.png" alt={en ? "Live PT01 desktop product page showing product gallery, option selection and purchase actions" : "PT01 线上桌面商品页，展示商品图库、选项与购买动作"} width={1440} height={980} sizes="(max-width: 1530px) 94vw, 1500px" className="h-auto w-full" />
+                <figcaption className="px-3 py-4 text-sm leading-6 text-white/55 sm:px-4">{t.desktopCaption}</figcaption>
+              </figure>
+              <div className="mt-8 grid items-center gap-8 rounded-[1.5rem] border border-white/15 bg-[#0d100e] p-5 sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:p-12">
+                <figure className="mx-auto w-full max-w-[390px] overflow-hidden rounded-[1.2rem] border border-white/15 bg-black p-2">
+                  <Image src="/case-studies/poletiger/pdp-mobile.png" alt={en ? "Live PT01 mobile product page showing product media followed by title and price" : "PT01 线上手机商品页，产品媒体下方依次出现标题与价格"} width={390} height={844} sizes="(max-width: 1023px) 85vw, 390px" className="h-auto w-full" />
+                  <figcaption className="px-3 py-4 text-sm leading-6 text-white/55">{t.mobileCaption}</figcaption>
+                </figure>
+                <div className="max-w-xl"><span className="font-mono text-sm text-primary">MOBILE / PRODUCT PAGE</span><p className="mt-5 text-2xl font-bold leading-snug md:text-3xl">{en ? "One continuous reading path from product imagery to the purchase decision." : "从产品画面到购买判断，形成连续的手机阅读路径。"}</p><p className="mt-6 text-base leading-7 text-white/55">{t.captureNote}</p></div>
+              </div>
+            </div>
+          </section>
+
           <section className="bg-[#0b100d] px-4 py-20 sm:px-6 md:px-10 md:py-28">
             <div className="mx-auto max-w-[1500px]">
-              <p className="font-mono text-sm text-primary">03 / THEME ENGINEERING</p>
+              <p className="font-mono text-sm text-primary">04 / THEME ENGINEERING</p>
               <h2 className="mt-4 max-w-4xl text-3xl font-bold md:text-4xl">{t.sourceTitle}</h2>
               <p className="mt-6 max-w-4xl text-lg leading-[1.8] text-white/65">{t.sourceBody}</p>
               <div className="mt-12 grid gap-4 md:grid-cols-3">{t.cards.map((card, i) => { const Icon = [Layers3, Code2, ShieldCheck][i]; return <div key={card.title} className="rounded-[1.5rem] border border-white/15 bg-black/30 p-7"><Icon className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-6 text-xl font-bold">{card.title}</h3><p className="mt-4 leading-7 text-white/60">{card.body}</p></div> })}</div>
@@ -117,7 +165,7 @@ export function PoletigerCaseStudyPage({ language = "zh" }: { language?: "zh" | 
 
           <section className="px-4 py-20 sm:px-6 md:px-10 md:py-28">
             <div className="mx-auto grid max-w-[1500px] gap-8 lg:grid-cols-2 lg:gap-20">
-              <div><p className="font-mono text-sm text-primary">04 / EVIDENCE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{t.evidenceTitle}</h2></div>
+              <div><p className="font-mono text-sm text-primary">05 / EVIDENCE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{t.evidenceTitle}</h2></div>
               <div><p className="text-lg leading-[1.8] text-white/65">{t.evidenceBody}</p><a href={en ? "/en/case-studies" : "/case-studies"} className="mt-8 inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{t.relatedCta}<ArrowUpRight className="size-5" aria-hidden="true" /></a></div>
             </div>
           </section>
